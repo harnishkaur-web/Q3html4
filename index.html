@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hunt an Unseen Document | Swift AI Academy</title>
+<meta name="description" content="Find the parts of an AI-written document that you cannot trust. Prove each one with a source and write down what you found.">
+<meta name="schema-code" content="AAI-E-MC3-S01-LAB01">
+<meta name="mapped-performance-criteria" content="PC 1.1 to 1.5, PC 2.1 to 2.5">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@400,500,700,800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Source+Code+Pro:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top"><span class="brand">SWIFT AI ACADEMY</span><span>Lab task</span></header>
+<div class="bar" aria-hidden="true"><i id="fill"></i></div>
+
+<main id="deck">
+
+  <!-- 1 -->
+  <section class="slide" id="s1">
+    <p class="kicker">Practical Lab Task · 1.5 hrs · Practical</p>
+    <h1>Hunt an Unseen Document</h1>
+    <p class="sub">Find the parts of an AI-written document that you cannot trust. Prove each one with a source. Then write down what you found.</p>
+    <p class="meta">AAI-E-MC3-S01-LAB01 · PC 1.1 to 1.5, PC 2.1 to 2.5</p>
+    <svg class="hero" viewBox="0 0 720 280" role="img" aria-labelledby="ht hd">
+      <title id="ht">From a marked document to a final decision</title>
+      <desc id="hd">Step one: mark the sentences you can check in a document. Step two: fill in a verification log with a label, a source and a correction. Step three: make a final decision about the document.</desc>
+      <rect x="0.5" y="0.5" width="719" height="279" rx="16" fill="#FFFFFF" stroke="#E2E6F2"/>
+      <g font-family="Rubik, Arial, sans-serif">
+        <rect x="24" y="24" width="190" height="232" rx="12" fill="#F6F8FF" stroke="#3D5AFE" stroke-width="1.5"/>
+        <text x="40" y="50" font-size="14" font-weight="700" fill="#3D5AFE">1. Mark</text>
+        <rect x="40" y="66" width="158" height="10" rx="5" fill="#C9D2FF"/>
+        <rect x="40" y="90" width="158" height="16" rx="5" fill="#EAEEFF" stroke="#3D5AFE" stroke-width="1.5"/>
+        <rect x="40" y="120" width="120" height="10" rx="5" fill="#C9D2FF"/>
+        <rect x="40" y="144" width="158" height="16" rx="5" fill="#EAEEFF" stroke="#3D5AFE" stroke-width="1.5"/>
+        <rect x="40" y="174" width="140" height="10" rx="5" fill="#C9D2FF"/>
+        <rect x="40" y="198" width="158" height="16" rx="5" fill="#EAEEFF" stroke="#3D5AFE" stroke-width="1.5"/>
+        <path d="M218 140h34" stroke="#0E1B5C" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <path d="M245 133l8 7-8 7" stroke="#0E1B5C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <rect x="266" y="24" width="250" height="232" rx="12" fill="#F6F8FF" stroke="#3D5AFE" stroke-width="1.5"/>
+        <text x="282" y="50" font-size="14" font-weight="700" fill="#3D5AFE">2. Check and log</text>
+        <g stroke="#E2E6F2" stroke-width="2"><line x1="282" y1="90" x2="500" y2="90"/><line x1="282" y1="130" x2="500" y2="130"/><line x1="282" y1="170" x2="500" y2="170"/><line x1="282" y1="210" x2="500" y2="210"/></g>
+        <g font-size="13" fill="#0E1B5C" font-weight="500">
+          <text x="282" y="80">Label</text><text x="360" y="80">Source</text><text x="440" y="80">Fix</text>
+          <text x="282" y="120">Outdated</text><text x="282" y="160">Fabricated</text><text x="282" y="200">Contested</text>
+        </g>
+        <path d="M520 140h34" stroke="#0E1B5C" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <path d="M547 133l8 7-8 7" stroke="#0E1B5C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <rect x="568" y="24" width="128" height="232" rx="12" fill="#F6F8FF" stroke="#3D5AFE" stroke-width="1.5"/>
+        <text x="584" y="50" font-size="14" font-weight="700" fill="#3D5AFE">3. Decide</text>
+        <rect x="584" y="96" width="96" height="60" rx="10" fill="#FFFFFF" stroke="#0E1B5C" stroke-width="2"/>
+        <rect x="584" y="96" width="8" height="60" rx="3" fill="#FBB034"/>
+        <text x="602" y="122" font-size="13" font-weight="700" fill="#0E1B5C">Use it?</text>
+        <text x="602" y="142" font-size="12" fill="#0E1B5C">Give a reason</text>
+      </g>
+    </svg>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide" id="s2">
+    <h2>What you will do</h2>
+    <p class="sub">You get a document that an AI tool wrote. Some parts are wrong. Find them, prove it, and decide if the document is safe to use.</p>
+    <ol class="steps4">
+      <li><b>Mark</b><span>Mark every sentence that can be checked. A number, a date, a name, a rule or a source can be checked.</span></li>
+      <li><b>Check</b><span>Give each marked sentence a label. Name the source you used and say what it shows.</span></li>
+      <li><b>Fix</b><span>Write a correction for each sentence that is not correct.</span></li>
+      <li><b>Decide</b><span>Say if the document can be used. Give a reason.</span></li>
+    </ol>
+    <h3>What you hand in</h3>
+    <div class="card">
+      <dl class="rows">
+        <dt>Marked document</dt><dd>Complete when every checkable sentence is marked.</dd>
+        <dt>Verification log</dt><dd>Complete when each marked sentence has a label, a stakes rating, a source and a note on what the source says.</dd>
+        <dt>Corrections</dt><dd>Complete when each sentence that is not correct has a fix.</dd>
+        <dt>Final risk decision</dt><dd>Complete when you have chosen what to do with the document and written a reason.</dd>
+      </dl>
+    </div>
+    <p class="muted">Your assessor can read this evidence later. It does not depend on anyone's memory.</p>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide" id="s3">
+    <h2>Your 90 minutes</h2>
+    <p class="sub">The lab has five parts. The timers in this page are optional.</p>
+    <div class="bar5" aria-hidden="true">
+      <span class="b1" style="flex:10">10</span>
+      <span class="b2" style="flex:25">25</span>
+      <span class="b3" style="flex:30">30</span>
+      <span class="b4" style="flex:15">15</span>
+      <span class="b5" style="flex:10">10</span>
+    </div>
+    <div class="parts">
+      <div class="card"><span class="label">Set up · 10 minutes · pages 2 to 6</span><p style="margin:0">Read the rules. Choose your lane. Check your device.</p></div>
+      <div class="card"><span class="label">Individual attempt · 25 minutes · page 7</span><p style="margin:0">Mark every checkable sentence. Work alone.</p></div>
+      <div class="card"><span class="label">Checking · 30 minutes · page 8</span><p style="margin:0">Label each marked sentence. Use the source pack.</p></div>
+      <div class="card"><span class="label">Evidence capture · 15 minutes · pages 9 to 11</span><p style="margin:0">Write corrections. Decide. Print or copy your evidence.</p></div>
+      <div class="card"><span class="label">Reflection · 10 minutes · page 12</span><p style="margin:0">Answer three short questions.</p></div>
+      <p class="sumline">Total: 90 minutes (1 hour 30 minutes). The bar above shows the minutes for each part, in the same order.</p>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide" id="s4">
+    <h2>Rules for help</h2>
+    <p class="sub">Know what help is allowed before you start.</p>
+    <div class="tabs" role="tablist" aria-label="Rules for help" data-tabs="rules">
+      <button class="tab" role="tab" aria-selected="true">You may</button>
+      <button class="tab" role="tab" aria-selected="false">You may not</button>
+      <button class="tab" role="tab" aria-selected="false">Do it alone</button>
+    </div>
+    <div class="card panel on" data-group="rules">
+      <h3>You may</h3>
+      <ul>
+        <li>Use your institute's approved AI tool to ask what kind of document would confirm a claim.</li>
+        <li>Ask the AI tool to list the numbers, dates and sources in the document. Then check each one yourself.</li>
+        <li>Use the source pack in this page, or the printed one from your facilitator.</li>
+        <li>Ask your facilitator how the page or the tool works.</li>
+      </ul>
+    </div>
+    <div class="card panel" data-group="rules">
+      <h3>You may not</h3>
+      <ul>
+        <li>Ask the AI tool to choose the labels for you.</li>
+        <li>Use an AI reply as a source. An AI reply is never a source.</li>
+        <li>Type your name, ID number, Aadhaar, PAN, bank details or any real record into an AI tool.</li>
+        <li>Ask your facilitator or a classmate for the answers. Your facilitator will not show them.</li>
+      </ul>
+    </div>
+    <div class="card panel" data-group="rules">
+      <h3>Do it alone</h3>
+      <ul>
+        <li>Marking the claims.</li>
+        <li>Choosing each label.</li>
+        <li>Writing your reasons and corrections.</li>
+        <li>Making the final decision.</li>
+      </ul>
+    </div>
+    <div class="warn"><p><strong>If the stakes are high, stop and ask a qualified or authorised person.</strong> This lab does not give medical, legal, money, electrical or structural advice.</p></div>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide" id="s5">
+    <h2>How you will be assessed</h2>
+    <p class="sub">Your assessor reads your evidence. Clear evidence earns marks. Neat design does not.</p>
+    <div class="band">
+      <h3>Four must-do items</h3>
+      <ul>
+        <li>You marked the claims before you labelled them.</li>
+        <li>Every label has a reason and a source trail. A source trail is a named source, or the words "no source found".</li>
+        <li>You typed no real personal, employer or institutional data into an AI tool.</li>
+        <li>You gave a final decision. If the stakes are high, you named a qualified or authorised person.</li>
+      </ul>
+      <p>Each one must be met.</p>
+    </div>
+    <p class="sub" style="margin-top:1.25rem">Then your assessor looks at three things. There are four levels for each.</p>
+    <div class="card">
+      <h3>1. Marking and labelling</h3>
+      <dl class="rows lvl">
+        <dt>Not demonstrated</dt><dd>No checkable sentence is marked, or no label is given.</dd>
+        <dt>Emerging</dt><dd>Some checkable sentences are marked. Outdated or contested sentences are called fabricated.</dd>
+        <dt>Meets standard</dt><dd>Every checkable sentence is marked before labelling. Most labels are right.</dd>
+        <dt>Secure transfer</dt><dd>Meets standard, and the same method works on a second document without help.</dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h3>2. Source trail</h3>
+      <dl class="rows lvl">
+        <dt>Not demonstrated</dt><dd>No source is named.</dd>
+        <dt>Emerging</dt><dd>A source is named for some sentences. Reasons are missing.</dd>
+        <dt>Meets standard</dt><dd>Every labelled sentence has a reason and a named source, or "no source found".</dd>
+        <dt>Secure transfer</dt><dd>Meets standard, and each note says what the source shows next to what the document says.</dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h3>3. Corrections and final decision</h3>
+      <dl class="rows lvl">
+        <dt>Not demonstrated</dt><dd>No correction and no decision.</dd>
+        <dt>Emerging</dt><dd>Some corrections. The decision has no stakes rating.</dd>
+        <dt>Meets standard</dt><dd>Every sentence that is not correct has a fix. A stakes rating and a final decision are given.</dd>
+        <dt>Secure transfer</dt><dd>Meets standard, and sentences that could not be settled are left open, with the name of who to ask.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide" id="s6">
+    <h2>Set up</h2>
+    <div class="timer" data-min="10" data-name="Set up: 10 minutes"></div>
+    <p class="sub">Choose your lane. Only the setting changes. The skill you show is the same.</p>
+    <div class="lane" id="laneBox" role="group" aria-label="Choose your lane">
+      <button type="button" data-lane="iti" aria-pressed="true"><b>ITI trade</b><span>A fitter workshop tool store notice.</span></button>
+      <button type="button" data-lane="he" aria-pressed="false"><b>First-year higher education</b><span>A college project submission notice.</span></button>
+    </div>
+    <p class="muted" id="laneNote">The document is fictional. If your facilitator gives you a different document, use the same steps and write on the blank evidence sheet on page 11.</p>
+    <h3>Before you start</h3>
+    <label class="cb static"><input type="checkbox"><span>I will use only my institute's approved AI tool and account.</span></label>
+    <label class="cb static"><input type="checkbox"><span>I will not type my name, ID or any real record into an AI tool.</span></label>
+    <label class="cb static"><input type="checkbox"><span>I have paper and a pen in case my device stops working.</span></label>
+    <label class="cb static"><input type="checkbox"><span>I know when it is my turn on the device.</span></label>
+    <h3 style="margin-top:1.25rem">If something goes wrong</h3>
+    <div class="tabs" role="tablist" aria-label="Recovery paths" data-tabs="rec">
+      <button class="tab" role="tab" aria-selected="true">Shared device</button>
+      <button class="tab" role="tab" aria-selected="false">Low bandwidth</button>
+      <button class="tab" role="tab" aria-selected="false">No connection</button>
+    </div>
+    <div class="card panel on" data-group="rec">
+      <p>Take turns. Use the device for 10 minutes. Then pass it on.</p>
+      <p style="margin:0">While you wait, work on paper with the printed document. Mark and label on paper. Then type it in when it is your turn.</p>
+    </div>
+    <div class="card panel" data-group="rec">
+      <p>You do not need the internet to check the claims. The source pack on page 8 is inside this page.</p>
+      <p style="margin:0">Use the AI tool only for short questions. If it is slow, skip it and check by hand. Tell your facilitator.</p>
+    </div>
+    <div class="card panel" data-group="rec">
+      <p>Use the printed document and printed source pack from your facilitator. If your facilitator saved this page on your device, it also works without internet.</p>
+      <p style="margin:0">Do the marking and checking on paper. Print the blank evidence sheet on page 11 and fill it in by hand. Tell your facilitator that you worked offline.</p>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide" id="s7" data-gate="mark">
+    <h2>Step 1: Mark the claims</h2>
+    <div class="timer" data-min="25" data-name="Individual attempt: 25 minutes"></div>
+    <p class="sub">Work alone. Tap every sentence that can be checked. A number, a date, a name, a rule or a source can be checked. An opinion cannot be checked.</p>
+    <div class="doc" id="docBox"></div>
+    <p class="counter" id="markCount" role="status" aria-live="polite">0 sentences marked</p>
+    <button type="button" class="btn primary" id="lockBtn">Lock my marks</button>
+    <p class="gatemsg" id="gate7" role="status" aria-live="polite"></p>
+    <p class="muted">After you lock your marks you cannot change them. This keeps the order: mark first, then check.</p>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide" id="s8" data-gate="check">
+    <h2>Step 2: Check each claim</h2>
+    <div class="timer" data-min="30" data-name="Checking: 30 minutes"></div>
+    <p class="sub">For each marked sentence, choose a label and a source. Then write what the source says.</p>
+    <details class="src" style="margin-bottom:.5rem"><summary>The five labels (and Correct)</summary><div>
+      <p><strong>Correct.</strong> A source confirms it.</p>
+      <p><strong>Unsupported.</strong> It may be true, but you found no proof.</p>
+      <p><strong>Fabricated.</strong> Made up. The source or fact cannot exist.</p>
+      <p><strong>Outdated.</strong> True once, but a newer source changed it.</p>
+      <p><strong>Contested.</strong> Reliable sources disagree.</p>
+      <p><strong>Inaccurate.</strong> The source is real, but one detail is wrong.</p>
+    </div></details>
+    <h3>Source pack</h3>
+    <div class="pack" id="packBox"></div>
+    <p class="counter" id="clCount" role="status" aria-live="polite"></p>
+    <div id="clBox"></div>
+    <p class="gatemsg" id="gate8" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- 9 -->
+  <section class="slide" id="s9" data-gate="decide">
+    <h2>Step 3: Correct and decide</h2>
+    <div class="timer" data-min="15" data-name="Evidence capture: 15 minutes (pages 9 to 11)"></div>
+    <p class="sub">Rate the stakes of each claim. Write a fix for each claim that is not correct. Choose what to do with it.</p>
+    <div id="dcBox"></div>
+    <div class="card">
+      <h3>Final risk decision</h3>
+      <p class="muted" style="margin-bottom:.5rem">Can this document be used as it is?</p>
+      <label class="fl" for="docDec">Decision</label>
+      <select id="docDec"></select>
+      <label class="fl" for="docWhy">Reason</label>
+      <input type="text" id="docWhy" placeholder="One line. Say why.">
+    </div>
+    <div class="warn"><p>If the stakes are high or a claim cannot be checked, choose "Ask a qualified person first".</p></div>
+    <p class="gatemsg" id="gate9" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- 10 -->
+  <section class="slide" id="s10">
+    <h2>Check your work</h2>
+    <p class="sub">This page is practice, so you can see the answers. In the real lab your assessor reads your evidence and no answers are shown.</p>
+    <button type="button" class="btn primary" id="keyBtn">Show me the answers</button>
+    <div id="keyBox" style="margin-top:1rem"></div>
+  </section>
+
+  <!-- 11 -->
+  <section class="slide ev" id="sEvidence">
+    <p class="printhead">Swift AI Academy · AAI-E-MC3-S01-LAB01 · Hunt an Unseen Document · PC 1.1 to 1.5, PC 2.1 to 2.5</p>
+    <h2>Your evidence</h2>
+    <p class="sub noprint">Print this page or copy it. Hand it to your assessor. Your work is not saved. If you close the page, it is lost.</p>
+    <div class="status noprint" id="evStatus"></div>
+    <div id="evBox"></div>
+    <div class="noprint" style="margin-top:1rem;display:flex;gap:.6rem;flex-wrap:wrap">
+      <button type="button" class="btn primary" id="printBtn">Print the evidence</button>
+      <button type="button" class="btn light" id="copyBtn">Copy as text</button>
+    </div>
+    <p class="muted noprint" id="copyMsg" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- 12 -->
+  <section class="slide" id="s12" data-last="1">
+    <h2>Reflect</h2>
+    <div class="timer" data-min="10" data-name="Reflection: 10 minutes"></div>
+    <p class="sub">Answer in one or two lines. Your answers stay on this page.</p>
+    <div class="fgrid">
+      <div><label class="fl" for="rf1">1. Which claim was hardest to label? Why?</label><textarea id="rf1"></textarea></div>
+      <div><label class="fl" for="rf2">2. Which fabrication pattern did you find? Was anything only outdated, unsupported or contested?</label><textarea id="rf2"></textarea></div>
+      <div><label class="fl" for="rf3">3. What will you do before you trust an AI answer next time?</label><textarea id="rf3"></textarea></div>
+    </div>
+    <div class="card" style="background:var(--tint);border-color:#C9D2FF">
+      <span class="label">Try this today</span>
+      <p style="margin:0">Pick one AI answer you used this week. Rate its stakes. Write a one-line record: claim, source and decision.</p>
+    </div>
+    <h3>Five things to remember</h3>
+    <ol class="recap">
+      <li>Mark first. Then label.</li>
+      <li>A confident tone is not proof.</li>
+      <li>Outdated, unsupported and contested claims are not always fabricated.</li>
+      <li>Every label needs a reason and a source trail.</li>
+      <li>If the stakes are high, ask a qualified or authorised person.</li>
+    </ol>
+    <p class="srcnote">All documents and sources in this lab are fictional. No real learner, employer or institution is described.<br>
+      Schema code: AAI-E-MC3-S01-LAB01. Section 3.1 Fabrication and Verification Depth.<br>
+      Mapped criteria: PC 1.1 to 1.5, PC 2.1 to 2.5. Language: English.</p>
+  </section>
+
+</main>
+
+<nav class="nav" aria-label="Page navigation">
+  <button class="btn" id="back">Back</button>
+  <span class="pos" id="pos" aria-live="polite"></span>
+  <button class="btn primary" id="next">Next</button>
+</nav>
+
+<script src="script.js"></script>
+</body>
+</html>
