@@ -1,4 +1,55 @@
 (function(){
+  /* ---------- sound effects (Web Audio, no files) ---------- */
+  var AC=null, muted=false;
+  try{ muted=localStorage.getItem('sfxMuted')==='1'; }catch(e){}
+  function ctx(){
+    if(!AC){ var C=window.AudioContext||window.webkitAudioContext; if(!C) return null; AC=new C(); }
+    if(AC.state==='suspended') AC.resume();
+    return AC;
+  }
+  function tone(f,t,d,type,v,slide){
+    var c=ctx(); if(!c||muted) return;
+    var o=c.createOscillator(), g=c.createGain(), s=c.currentTime+(t||0);
+    o.type=type||'sine';
+    o.frequency.setValueAtTime(f,s);
+    if(slide) o.frequency.exponentialRampToValueAtTime(slide,s+d);
+    g.gain.setValueAtTime(0.0001,s);
+    g.gain.exponentialRampToValueAtTime(v||0.12,s+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001,s+d);
+    o.connect(g); g.connect(c.destination);
+    o.start(s); o.stop(s+d+0.03);
+  }
+  var sfx={
+    tap:function(){ tone(700,0,.07,'triangle',.07); },
+    next:function(){ tone(520,0,.08,'sine',.1); tone(780,.07,.13,'sine',.1); },
+    back:function(){ tone(780,0,.08,'sine',.09); tone(520,.07,.13,'sine',.09); },
+    ok:function(){ tone(660,0,.12,'sine',.12); tone(880,.1,.12,'sine',.12); tone(1320,.2,.2,'sine',.11); },
+    pick:function(){ tone(540,0,.1,'triangle',.1); tone(810,.08,.14,'triangle',.1); },
+    alarm:function(){ tone(440,0,.14,'square',.06); tone(330,.16,.2,'square',.06); },
+    win:function(){ [523,659,784,1047].forEach(function(f,k){ tone(f,k*.11,.22,'sine',.12); }); }
+  };
+  var snd=document.getElementById('snd'), sndUse=document.getElementById('sndUse');
+  function paintSnd(){
+    sndUse.setAttribute('href',muted?'#i-mute':'#i-vol');
+    snd.setAttribute('aria-pressed',muted?'false':'true');
+    snd.setAttribute('aria-label',muted?'Sound effects off. Tap to turn on':'Sound effects on. Tap to turn off');
+  }
+  paintSnd();
+  snd.addEventListener('click',function(){
+    muted=!muted; try{ localStorage.setItem('sfxMuted',muted?'1':'0'); }catch(e){}
+    paintSnd(); if(!muted) sfx.tap();
+  });
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('button,summary,.cb');
+    if(!b||b.id==='next'||b.id==='back'||b.id==='snd'||b.id==='startBtn') return;
+    if(b.id==='lockBtn'||b.id==='copyBtn') sfx.ok();
+    else if(b.id==='keyBtn') sfx.win();
+    else sfx.tap();
+  },true);
+  document.addEventListener('change',function(e){
+    if(e.target.tagName==='SELECT') sfx.pick();
+  },true);
+
   var LABELS=['Correct','Inaccurate','Outdated','Fabricated','Not in the source','Outside scope'];
   var STAKES=['Low','Medium','High'];
   var ACTIONS=['Keep it','Correct it','Escalate: ask a named person','Remove it'];
@@ -80,7 +131,19 @@
   function W(id){if(!S.w[id])S.w[id]={label:'',loc:'',say:'',stakes:'',action:'',fix:''};return S.w[id]}
   function resetWork(){S.picked='';S.card={issuer:'',version:'',date:'',scope:''};S.srcLocked=false;S.w={};S.repeat='';S.checked=false}
   function c1(x){var w=W(x.id);return w.label&&w.loc.trim()&&w.say.trim()}
-  function c2(x){var w=W(x.id);return w.stakes&&w.action&&(w.label==='Correct'||w.fix.trim())}
+  function c2(x){var w=W(x.id);return w.stakes&&w.action}
+  function chipsIn(box,opts,val,cb){
+    box.textContent='';
+    opts.forEach(function(o){
+      var b=el('button','',o);b.type='button';b.setAttribute('aria-pressed',val===o?'true':'false');
+      b.addEventListener('click',function(){
+        [].forEach.call(box.children,function(c){c.setAttribute('aria-pressed',c===b?'true':'false')});
+        cb(o);
+      });
+      box.appendChild(b);
+    });
+    box.className='chs';
+  }
 
   /* ---------- navigation ---------- */
   var slides=[].slice.call(document.querySelectorAll('.slide'));
@@ -94,7 +157,7 @@
     },
     decide:function(){
       var m=claims().filter(function(x){return !c2(x)});
-      if(m.length)return 'Finish the stakes, action and correction for every claim. '+m.length+' to go.';
+      if(m.length)return 'Pick the stakes and an action for every claim. '+m.length+' to go.';
       if(!S.repeat.trim())return 'Write your repeat note.';
       return '';
     }
@@ -114,20 +177,39 @@
     slides.forEach(function(s,k){s.classList.toggle('on',k===i)});
     back.disabled=i===0;
     next.textContent=i===total-1?'Start over':'Next';
-    pos.textContent=(i+1)+' / '+total;
     fill.style.width=((i+1)/total*100)+'%';
+    document.body.classList.toggle('intro-on',i===0);
     onEnter(slides[i].id);
+    refresh();
     window.scrollTo(0,0);
     if(push!==false){try{history.replaceState(null,'','#'+(i+1));}catch(e){}}
   }
-  back.addEventListener('click',function(){show(i-1)});
-  next.addEventListener('click',function(){
-    if(i===total-1){try{history.replaceState(null,'','#1');}catch(e){} location.reload();return;}
-    var g=slides[i].getAttribute('data-gate');
-    if(g){
-      var msg=gates[g]();
-      if(msg){var m=$(gateEl[g]);m.textContent=msg;m.scrollIntoView({block:'center'});return;}
+  /* Next stays locked until the task on the current slide is done */
+  var tabsSeen={};
+  function gateMsg(){
+    var s=slides[i],g=s.getAttribute('data-gate');
+    if(g) return gates[g]();
+    if(s.id==='s4') return (tabsSeen.rules&&Object.keys(tabsSeen.rules).length>=3)?'':'Open all three tabs.';
+    if(s.id==='s6'){
+      var n=[].slice.call(s.querySelectorAll('.cb.static input')).filter(function(c){return !c.checked}).length;
+      return n?'Tick all 4 boxes. '+n+' to go.':'';
     }
+    return '';
+  }
+  function refresh(){
+    var msg=(i===total-1)?'':gateMsg();
+    next.disabled=!!msg;
+    pos.textContent=(i+1)+' / '+total+(msg?' · Finish the task to continue':'');
+    var g=slides[i].getAttribute('data-gate');
+    if(g&&msg&&i>0&&!$(gateEl[g]).textContent){ $(gateEl[g]).textContent=msg; }
+  }
+  ['input','change','click'].forEach(function(ev){document.addEventListener(ev,function(){setTimeout(refresh,0)});});
+  $('startBtn').addEventListener('click',function(){sfx.next();show(1)});
+  back.addEventListener('click',function(){sfx.back();show(i-1)});
+  next.addEventListener('click',function(){
+    if(next.disabled) return;
+    sfx.next();
+    if(i===total-1){try{history.replaceState(null,'','#1');}catch(e){} location.reload();return;}
     show(i+1);
   });
   document.addEventListener('keydown',function(e){
@@ -143,6 +225,7 @@
     var tabs=[].slice.call(list.querySelectorAll('.tab'));
     var panels=[].slice.call(list.parentNode.querySelectorAll('.panel[data-group="'+g+'"]'));
     function pick(k){
+      (tabsSeen[g]=tabsSeen[g]||{})[k]=1;
       tabs.forEach(function(t,j){t.setAttribute('aria-selected',j===k?'true':'false');t.tabIndex=j===k?0:-1;});
       panels.forEach(function(p,j){p.classList.toggle('on',j===k)});
     }
@@ -232,16 +315,18 @@
       c.appendChild(b);
       box.appendChild(c);
     });
+    var f={issuer:'issuer',version:'version',date:'date',scope:'scope'};
     Object.keys(cardIds).forEach(function(k){
-      var inp=$(cardIds[k]);inp.value=S.card[k];inp.disabled=S.srcLocked;
+      var seen={},opts=[];
+      lane().docs.forEach(function(d){var v=d[f[k]];if(!seen[v]){seen[v]=1;opts.push(v)}});
+      var cont=$(cardIds[k]);
+      chipsIn(cont,opts,S.card[k],function(v){S.card[k]=v;$('gate7').textContent=''});
+      [].forEach.call(cont.children,function(b){b.disabled=S.srcLocked});
     });
     $('srcBtn').disabled=S.srcLocked;
     $('srcBtn').textContent=S.srcLocked?'Source confirmed':'Confirm my source';
     if(S.srcLocked)$('gate7').textContent='Your source is confirmed. Press Next to compare the claims.';
   }
-  Object.keys(cardIds).forEach(function(k){
-    $(cardIds[k]).addEventListener('input',function(){S.card[k]=this.value;$('gate7').textContent=''});
-  });
   $('srcBtn').addEventListener('click',function(){
     var g=$('gate7');
     if(S.srcLocked)return;
@@ -308,10 +393,12 @@
       c.appendChild(el('p','quote',x.t));
       var l1=el('label','fl','Result');l1.setAttribute('for','r_'+x.id);c.appendChild(l1);
       c.appendChild(selectOf('r_'+x.id,LABELS,'Choose a result',w.label,function(v){w.label=v;updateCount()}));
-      var l2=el('label','fl','Exact location in the source');l2.setAttribute('for','p_'+x.id);c.appendChild(l2);
-      c.appendChild(textIn('p_'+x.id,w.loc,'For example: 2.1. Or write: none',function(v){w.loc=v;updateCount()}));
-      var l3=el('label','fl','What does the source say? Write one line.');l3.setAttribute('for','y_'+x.id);c.appendChild(l3);
-      c.appendChild(textIn('y_'+x.id,w.say,'',function(v){w.say=v;updateCount()}));
+      c.appendChild(el('span','fl','Where did you find it?'));
+      var locs=[];doc(lane().cur).sections.forEach(function(s){s.items.forEach(function(it){locs.push('Clause '+it[0])})});
+      locs.push('Not in the source');
+      var lb=el('div');chipsIn(lb,locs,w.loc,function(v){w.loc=v;updateCount()});c.appendChild(lb);
+      c.appendChild(el('span','fl','What does the source say?'));
+      var sb=el('div');chipsIn(sb,['Same as the claim','Different from the claim','The source is silent'],w.say,function(v){w.say=v;updateCount()});c.appendChild(sb);
       box.appendChild(c);
     });
     updateCount();
@@ -325,17 +412,17 @@
       c.appendChild(el('span','num','Claim '+(k+1)));
       c.appendChild(el('p','quote',x.t));
       c.appendChild(el('span','st','Your result: '+(w.label||'none')));
-      var l1=el('label','fl','Stakes rating');l1.setAttribute('for','k_'+x.id);c.appendChild(l1);
-      c.appendChild(selectOf('k_'+x.id,STAKES,'Choose stakes',w.stakes,function(v){w.stakes=v;$('gate9').textContent=''}));
-      var l2=el('label','fl','Action');l2.setAttribute('for','a_'+x.id);c.appendChild(l2);
-      c.appendChild(selectOf('a_'+x.id,ACTIONS,'Choose an action',w.action,function(v){w.action=v;$('gate9').textContent=''}));
+      c.appendChild(el('span','fl','Stakes'));
+      var kb=el('div');chipsIn(kb,STAKES,w.stakes,function(v){w.stakes=v;$('gate9').textContent=''});c.appendChild(kb);
+      c.appendChild(el('span','fl','Action'));
+      var ab=el('div');chipsIn(ab,ACTIONS,w.action,function(v){w.action=v;$('gate9').textContent=''});c.appendChild(ab);
       if(w.label==='Correct'){
         c.appendChild(el('p','done-note','No correction needed for a correct claim.'));
       }else{
         var hint=(w.label==='Not in the source'||w.label==='Outside scope')
           ?'The source is silent here. Write who to ask. Do not guess.'
           :'Write the fixed sentence using the words of the source.';
-        var l3=el('label','fl','Correction, or who to ask');l3.setAttribute('for','f_'+x.id);c.appendChild(l3);
+        var l3=el('label','fl','Fix, or who to ask (optional)');l3.setAttribute('for','f_'+x.id);c.appendChild(l3);
         c.appendChild(textIn('f_'+x.id,w.fix,hint,function(v){w.fix=v;$('gate9').textContent=''}));
       }
       box.appendChild(c);
@@ -343,6 +430,20 @@
     $('repeat').value=S.repeat;
   }
   $('repeat').addEventListener('input',function(){S.repeat=this.value;$('gate9').textContent=''});
+  [].forEach.call(document.querySelectorAll('#repChips button'),function(b){
+    b.addEventListener('click',function(){
+      $('repeat').value=b.textContent;S.repeat=b.textContent;$('gate9').textContent='';
+      [].forEach.call(b.parentNode.children,function(c){c.setAttribute('aria-pressed',c===b?'true':'false')});
+    });
+  });
+  [].forEach.call(document.querySelectorAll('.chs.one'),function(g){
+    [].forEach.call(g.children,function(b){
+      b.setAttribute('aria-pressed','false');
+      b.addEventListener('click',function(){
+        [].forEach.call(g.children,function(c){c.setAttribute('aria-pressed',c===b?'true':'false')});
+      });
+    });
+  });
 
   /* ---------- check your work ---------- */
   function renderKey(){
@@ -422,7 +523,7 @@
     }else{
       claims().forEach(function(x,k){
         var w=W(x.id),t3=el('tr');
-        [String(k+1),x.t,w.label,w.loc,w.say,w.stakes,w.action,w.label==='Correct'?'None needed':w.fix].forEach(function(v,ci){
+        [String(k+1),x.t,w.label,w.loc,w.say,w.stakes,w.action,w.label==='Correct'?'None needed':(w.fix||'See action')].forEach(function(v,ci){
           var td=el('td','',v);td.setAttribute('data-label',HD[ci]);t3.appendChild(td);
         });
         body.appendChild(t3);
@@ -439,7 +540,7 @@
       'Document: '+d.title,'Issuer: '+S.card.issuer,'Version: '+S.card.version,'Date: '+S.card.date,'Scope: '+S.card.scope,'','B and C. Claim record, corrections and escalations'];
     claims().forEach(function(x,k){
       var w=W(x.id);
-      t.push((k+1)+'. Claim: '+x.t,'   Result: '+w.label+' | Location: '+w.loc+' | Stakes: '+w.stakes,'   What the source says: '+w.say,'   Action: '+w.action,'   Correction, or who to ask: '+(w.label==='Correct'?'None needed':w.fix));
+      t.push((k+1)+'. Claim: '+x.t,'   Result: '+w.label+' | Location: '+w.loc+' | Stakes: '+w.stakes,'   What the source says: '+w.say,'   Action: '+w.action,'   Correction, or who to ask: '+(w.label==='Correct'?'None needed':(w.fix||'See action')));
     });
     t.push('','D. Repeat note',S.repeat);
     return t.join('\n');
