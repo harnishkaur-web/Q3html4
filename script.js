@@ -1,4 +1,55 @@
 (function(){
+  /* ---------- sound effects (Web Audio, no files) ---------- */
+  var AC=null, muted=false;
+  try{ muted=localStorage.getItem('sfxMuted')==='1'; }catch(e){}
+  function ctx(){
+    if(!AC){ var C=window.AudioContext||window.webkitAudioContext; if(!C) return null; AC=new C(); }
+    if(AC.state==='suspended') AC.resume();
+    return AC;
+  }
+  function tone(f,t,d,type,v,slide){
+    var c=ctx(); if(!c||muted) return;
+    var o=c.createOscillator(), g=c.createGain(), s=c.currentTime+(t||0);
+    o.type=type||'sine';
+    o.frequency.setValueAtTime(f,s);
+    if(slide) o.frequency.exponentialRampToValueAtTime(slide,s+d);
+    g.gain.setValueAtTime(0.0001,s);
+    g.gain.exponentialRampToValueAtTime(v||0.12,s+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001,s+d);
+    o.connect(g); g.connect(c.destination);
+    o.start(s); o.stop(s+d+0.03);
+  }
+  var sfx={
+    tap:function(){ tone(700,0,.07,'triangle',.07); },
+    next:function(){ tone(520,0,.08,'sine',.1); tone(780,.07,.13,'sine',.1); },
+    back:function(){ tone(780,0,.08,'sine',.09); tone(520,.07,.13,'sine',.09); },
+    ok:function(){ tone(660,0,.12,'sine',.12); tone(880,.1,.12,'sine',.12); tone(1320,.2,.2,'sine',.11); },
+    pick:function(){ tone(540,0,.1,'triangle',.1); tone(810,.08,.14,'triangle',.1); },
+    alarm:function(){ tone(440,0,.14,'square',.06); tone(330,.16,.2,'square',.06); },
+    win:function(){ [523,659,784,1047].forEach(function(f,k){ tone(f,k*.11,.22,'sine',.12); }); }
+  };
+  var snd=document.getElementById('snd'), sndUse=document.getElementById('sndUse');
+  function paintSnd(){
+    sndUse.setAttribute('href',muted?'#i-mute':'#i-vol');
+    snd.setAttribute('aria-pressed',muted?'false':'true');
+    snd.setAttribute('aria-label',muted?'Sound effects off. Tap to turn on':'Sound effects on. Tap to turn off');
+  }
+  paintSnd();
+  snd.addEventListener('click',function(){
+    muted=!muted; try{ localStorage.setItem('sfxMuted',muted?'1':'0'); }catch(e){}
+    paintSnd(); if(!muted) sfx.tap();
+  });
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('button,summary,.cb');
+    if(!b||b.id==='next'||b.id==='back'||b.id==='snd'||b.id==='startBtn') return;
+    if(b.id==='lockBtn'||b.id==='copyBtn') sfx.ok();
+    else if(b.id==='keyBtn') sfx.win();
+    else sfx.tap();
+  },true);
+  document.addEventListener('change',function(e){
+    if(e.target.tagName==='SELECT') sfx.pick();
+  },true);
+
   var LABELS=['Correct','Unsupported','Fabricated','Outdated','Contested','Inaccurate'];
   var STAKES=['Low','Medium','High'];
   var DECISIONS=['Keep it','Correct it','Remove it','Show both views','Mark unchecked and ask'];
@@ -15,16 +66,12 @@
            src:'Training Notice 12 (2025)',why:'Notice 8 gave these hours, but Notice 12 replaced it. The hours are now 8:30 am to 4:30 pm.'},
           {id:'a2',k:1,label:'Correct',t:'All tools must be returned 15 minutes before closing time.',
            src:'Training Notice 12 (2025)',why:'Notice 12 says the same.'},
-          {id:'a3',k:1,label:'Correct',t:'The issue register is signed when a tool is issued and when it is returned.',
-           src:'Training Notice 12 (2025)',why:'Notice 12 says the same.'}
         ]},
         {h:'Borrowing',s:[
           {id:'a4',k:1,label:'Inaccurate',t:'Each learner may borrow up to 5 tools at a time, as per Training Notice 12.',
            src:'Training Notice 12 (2025)',why:'Notice 12 is real, but it says 3 tools, not 5.'},
           {id:'a5',k:1,label:'Fabricated',t:'The Workshop Handling Guide, 4th edition, page 22, says a batch may keep a vernier calliper for up to 3 days.',
            src:'Approved document list',why:'The approved list shows only the 2nd edition, which has 18 pages. A 4th edition and a page 22 cannot be found. The source looks invented.'},
-          {id:'a6',k:1,label:'Fabricated',t:'Training Notice 14 requires a signed slip for every tool issue.',
-           src:'Approved document list',why:'The approved list shows Training Notices 1 to 12. Notice 14 does not exist.'}
         ]},
         {h:'Records and care',s:[
           {id:'a7',k:1,label:'Unsupported',t:'A skills board audit last March found no missing tools.',
@@ -51,16 +98,12 @@
            src:'Circular 7 (2025)',why:'Circular 3 gave this date, but Circular 7 replaced it. The date is now 30 November.'},
           {id:'b2',k:1,label:'Correct',t:'Each report must be between 2,000 and 3,000 words.',
            src:'Circular 7 (2025)',why:'Circular 7 says the same.'},
-          {id:'b3',k:1,label:'Correct',t:'Each report must include a signed approval form from the project guide.',
-           src:'Circular 7 (2025)',why:'Circular 7 says the same.'}
         ]},
         {h:'Groups and sources',s:[
           {id:'b4',k:1,label:'Inaccurate',t:'A group may have up to 5 members, as per Circular 7.',
            src:'Circular 7 (2025)',why:'Circular 7 is real, but it says up to 4 members, not 5.'},
           {id:'b5',k:1,label:'Fabricated',t:'The Handbook of Research Practice, 3rd edition, page 40, says every report needs at least 12 references.',
            src:'Approved document list',why:'The approved list shows only the 1st edition, which has 30 pages. A 3rd edition and a page 40 cannot be found. The source looks invented.'},
-          {id:'b6',k:1,label:'Fabricated',t:'Circular 11 allows late submission without penalty for up to 7 days.',
-           src:'Approved document list',why:'The approved list shows Circulars 1 to 8. Circular 11 does not exist.'}
         ]},
         {h:'Records and style',s:[
           {id:'b7',k:1,label:'Unsupported',t:'Last year, 94% of project reports were submitted on time.',
@@ -96,7 +139,7 @@
   var back=$('back'),next=$('next'),pos=$('pos'),fill=$('fill');
 
   function complete1(x){var w=W(x.id);return w.label&&w.src&&w.cmp.trim()}
-  function complete2(x){var w=W(x.id);return w.stakes&&w.dec&&(w.label==='Correct'||w.fix.trim())}
+  function complete2(x){var w=W(x.id);return w.stakes&&w.dec}
   var gates={
     mark:function(){return S.locked?'':'Tap your sentences, then press Lock my marks.'},
     check:function(){
@@ -105,7 +148,7 @@
     },
     decide:function(){
       var m=markedList().filter(function(x){return !complete2(x)});
-      if(m.length)return 'Finish the stakes, correction and decision for every claim. '+m.length+' to go.';
+      if(m.length)return 'Pick the stakes and a decision for every claim. '+m.length+' to go.';
       if(!S.docDec||!S.docWhy.trim())return 'Choose a final decision and write a reason.';
       return '';
     }
@@ -126,20 +169,40 @@
     slides.forEach(function(s,k){s.classList.toggle('on',k===i)});
     back.disabled=i===0;
     next.textContent=i===total-1?'Start over':'Next';
-    pos.textContent=(i+1)+' / '+total;
     fill.style.width=((i+1)/total*100)+'%';
+    document.body.classList.toggle('intro-on',i===0);
     onEnter(slides[i].id);
+    refresh();
     window.scrollTo(0,0);
     if(push!==false){try{history.replaceState(null,'','#'+(i+1));}catch(e){}}
   }
-  back.addEventListener('click',function(){show(i-1)});
-  next.addEventListener('click',function(){
-    if(i===total-1){try{history.replaceState(null,'','#1');}catch(e){} location.reload();return;}
-    var g=slides[i].getAttribute('data-gate');
-    if(g){
-      var msg=gates[g]();
-      if(msg){var m=$(gateEl[g]);m.textContent=msg;m.scrollIntoView({block:'center'});return;}
+  /* Next stays locked until the task on the current slide is done */
+  var tabsSeen={};
+  function gateMsg(){
+    var s=slides[i], g=s.getAttribute('data-gate');
+    if(g) return gates[g]();
+    if(s.id==='s4') return (tabsSeen.rules&&Object.keys(tabsSeen.rules).length>=3)?'':'Open all three tabs.';
+    if(s.id==='s6'){
+      var cbs=[].slice.call(s.querySelectorAll('.cb.static input'));
+      var n=cbs.filter(function(c){return !c.checked}).length;
+      return n?'Tick all 4 boxes. '+n+' to go.':'';
     }
+    return '';
+  }
+  function refresh(){
+    var msg=(i===total-1)?'':gateMsg();
+    next.disabled=!!msg;
+    pos.textContent=(i+1)+' / '+total+(msg?' · Finish the task to continue':'');
+    var g=slides[i].getAttribute('data-gate');
+    if(g&&msg){ $(gateEl[g]).textContent=msg; }
+  }
+  ['input','change','click'].forEach(function(ev){document.addEventListener(ev,function(){setTimeout(refresh,0)});});
+
+  back.addEventListener('click',function(){sfx.back();show(i-1)});
+  next.addEventListener('click',function(){
+    if(next.disabled) return;
+    sfx.next();
+    if(i===total-1){try{history.replaceState(null,'','#1');}catch(e){} location.reload();return;}
     show(i+1);
   });
   document.addEventListener('keydown',function(e){
@@ -155,6 +218,7 @@
     var tabs=[].slice.call(list.querySelectorAll('.tab'));
     var panels=[].slice.call(list.parentNode.querySelectorAll('.panel[data-group="'+g+'"]'));
     function pick(k){
+      (tabsSeen[g]=tabsSeen[g]||{})[k]=1;
       tabs.forEach(function(t,j){t.setAttribute('aria-selected',j===k?'true':'false');t.tabIndex=j===k?0:-1;});
       panels.forEach(function(p,j){p.classList.toggle('on',j===k)});
     }
@@ -289,10 +353,16 @@
       card.appendChild(selectOf('l_'+x.id,LABELS,'Choose a label',w.label,function(v){w.label=v;updateClCount()}));
       var l2=el('label','fl','Source you used');l2.setAttribute('for','s_'+x.id);card.appendChild(l2);
       card.appendChild(selectOf('s_'+x.id,srcOpts,'Choose a source',w.src,function(v){w.src=v;updateClCount()}));
-      var l3=el('label','fl','What does the source say? Write one line.');l3.setAttribute('for','c_'+x.id);card.appendChild(l3);
-      var inp=el('input');inp.type='text';inp.id='c_'+x.id;inp.value=w.cmp;
-      inp.addEventListener('input',function(){w.cmp=inp.value;updateClCount()});
-      card.appendChild(inp);
+      card.appendChild(el('span','fl','What does the source show?'));
+      var chs=el('div','chs');
+      ['Same as the claim','Different from the claim','No source found'].forEach(function(o){
+        var b=el('button','',o);b.type='button';b.setAttribute('aria-pressed',w.cmp===o?'true':'false');
+        b.addEventListener('click',function(){
+          w.cmp=o;[].forEach.call(chs.children,function(c){c.setAttribute('aria-pressed',c===b?'true':'false')});updateClCount();
+        });
+        chs.appendChild(b);
+      });
+      card.appendChild(chs);
       box.appendChild(card);
     });
     updateClCount();
@@ -311,9 +381,9 @@
       if(w.label==='Correct'){
         card.appendChild(el('p','done-note','No correction needed for a correct claim.'));
       }else{
-        var l2=el('label','fl','Correction');l2.setAttribute('for','f_'+x.id);card.appendChild(l2);
+        var l2=el('label','fl','Fix (optional)');l2.setAttribute('for','f_'+x.id);card.appendChild(l2);
         var inp=el('input');inp.type='text';inp.id='f_'+x.id;inp.value=w.fix;
-        inp.placeholder='Write the fixed sentence, or who to ask';
+        inp.placeholder='A short fix, or who to ask';
         inp.addEventListener('input',function(){w.fix=inp.value;$('gate9').textContent=''});
         card.appendChild(inp);
       }
@@ -377,7 +447,7 @@
     var m=markedList();
     var s1=S.locked&&m.length>0;
     var s2=m.length>0&&m.every(function(x){var w=W(x.id);return complete1(x)&&w.stakes});
-    var s3=m.length>0&&m.every(function(x){var w=W(x.id);return w.label==='Correct'||w.fix.trim()});
+    var s3=m.length>0&&m.every(function(x){var w=W(x.id);return !!w.dec});
     var s4=!!(S.docDec&&S.docWhy.trim());
     return [['Marked document',s1],['Verification log',s2],['Corrections',s3],['Final risk decision',s4]];
   }
@@ -417,7 +487,7 @@
       m.forEach(function(x,k){
         var w=W(x.id),tr3=el('tr');
         var HD=['No.','Claim','Label','Stakes','Source','What the source says','Correction','Decision'];
-        [String(k+1),x.t,w.label,w.stakes,w.src,w.cmp,w.label==='Correct'?'None needed':w.fix,w.dec].forEach(function(v,ci){var td=el('td','',v);td.setAttribute('data-label',HD[ci]);tr3.appendChild(td)});
+        [String(k+1),x.t,w.label,w.stakes,w.src,w.cmp,w.label==='Correct'?'None needed':(w.fix||'See decision'),w.dec].forEach(function(v,ci){var td=el('td','',v);td.setAttribute('data-label',HD[ci]);tr3.appendChild(td)});
         body.appendChild(tr3);
       });
     }
@@ -434,7 +504,7 @@
     t.push('','B. Verification log and C. Corrections');
     m.forEach(function(x,k){
       var w=W(x.id);
-      t.push((k+1)+'. Claim: '+x.t,'   Label: '+w.label+' | Stakes: '+w.stakes,'   Source: '+w.src,'   What the source says: '+w.cmp,'   Correction: '+(w.label==='Correct'?'None needed':w.fix),'   Decision: '+w.dec);
+      t.push((k+1)+'. Claim: '+x.t,'   Label: '+w.label+' | Stakes: '+w.stakes,'   Source: '+w.src,'   What the source says: '+w.cmp,'   Correction: '+(w.label==='Correct'?'None needed':(w.fix||'See decision')),'   Decision: '+w.dec);
     });
     t.push('','D. Final risk decision','Decision: '+S.docDec,'Reason: '+S.docWhy);
     return t.join('\n');
@@ -450,6 +520,27 @@
       document.body.removeChild(ta);
     }
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,fallback)}else{fallback()}
+  });
+
+  /* intro Start button */
+  $('startBtn').addEventListener('click',function(){sfx.next();show(1)});
+
+  /* reason chips fill the reason box */
+  [].forEach.call(document.querySelectorAll('.chs.why button'),function(b){
+    b.addEventListener('click',function(){
+      var inp=$('docWhy');inp.value=b.textContent;S.docWhy=inp.value;
+      [].forEach.call(b.parentNode.children,function(c){c.setAttribute('aria-pressed',c===b?'true':'false')});
+      $('gate9').textContent='';
+    });
+  });
+  /* reflection chips: one answer per question */
+  [].forEach.call(document.querySelectorAll('.chs.one'),function(g){
+    [].forEach.call(g.children,function(b){
+      b.setAttribute('aria-pressed','false');
+      b.addEventListener('click',function(){
+        [].forEach.call(g.children,function(c){c.setAttribute('aria-pressed',c===b?'true':'false')});
+      });
+    });
   });
 
   var h=parseInt((location.hash||'').replace('#',''),10);
